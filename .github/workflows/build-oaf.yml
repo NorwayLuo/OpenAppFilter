@@ -84,9 +84,11 @@ jobs:
       - name: Collect artifacts
         run: |
           mkdir -p dist
-          find "$RUNNER_TEMP/sdk/bin" -type f -name '*.apk' -exec cp -v {} dist/ \;
+          for pat in 'appfilter-*.apk' 'kmod-oaf-*.apk' 'luci-app-oaf-*.apk' 'luci-i18n-oaf-*.apk'; do
+            find "$RUNNER_TEMP/sdk/bin" -type f -name "$pat" -exec cp -v {} dist/ \;
+          done
           ls -la dist
-          if [ -z "$(ls dist/*.apk 2>/dev/null)" ]; then echo 'No apk built'; exit 1; fi
+          if [ "$(ls dist/*.apk 2>/dev/null | wc -l)" -ne 4 ]; then echo 'Expected 4 OAF apk files'; exit 1; fi
           sha256sum dist/*.apk > dist/sha256sums.txt
           cat dist/sha256sums.txt
 
