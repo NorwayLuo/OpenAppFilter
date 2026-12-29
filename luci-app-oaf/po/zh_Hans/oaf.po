@@ -1980,3 +1980,15 @@ msgstr "暂无数据"
 
 msgid "Download"
 msgstr "下载"
+
+msgid "OAF is enabled"
+msgstr "OAF 已启用"
+
+msgid "OAF is disabled"
+msgstr "OAF 已禁用"
+
+msgid "Enable OAF"
+msgstr "启用 OAF"
+
+msgid "Disable OAF"
+msgstr "禁用 OAF"

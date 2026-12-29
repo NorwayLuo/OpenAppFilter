@@ -6,6 +6,11 @@ function index()
 	if not fs.access("/etc/config/appfilter") then
 		return
 	end
+	local uci = require "uci"
+	local uci_cursor = uci.cursor()
+	if uci_cursor:get("fwx", "global", "enable") ~= "1" then
+		return
+	end
 	entry({"admin", "services", "oaf", "app_filter"}, alias("admin", "services", "oaf", "app_filter", "rules"), _("App Filter"), 30).dependent = true
 	entry({"admin", "services", "oaf", "app_filter", "rules"}, cbi("oaf/app_filter/rules", {hideapplybtn=true, hidesavebtn=true, hideresetbtn=true}), _("Filter Rules"), 10).leaf=true
 	entry({"admin", "services", "oaf", "api", "app_filter", "class_list"}, call("get_class_list"), nil).leaf = true
@@ -67,15 +72,9 @@ end
 function handle_file_upload()
     local http = require "luci.http"
     local fs = require "nixio.fs"
-    local upload_dir = "/tmp/uploads/"
+    local upload_dir = "/tmp/uploads/oaf/"
     local file_name = "uploaded_file"
     llog("handle_file_upload started");
-
-    if not fs.access(upload_dir) then
-        fs.mkdir(upload_dir)
-    end
-
-    llog("Upload directory checked/created");
 
     local file_path = upload_dir .. file_name
     local fp
@@ -87,6 +86,9 @@ function handle_file_upload()
             llog("File upload chunk size: " .. (chunk and #chunk or 0))
 
             if not fp then
+                fs.mkdirr(upload_dir)
+                llog("Upload directory checked/created");
+
                 fp = io.open(file_path, "w")
                 llog("File opened for writing: " .. file_path)
             end
